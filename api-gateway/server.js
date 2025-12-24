@@ -46,6 +46,19 @@ app.use((req, res, next) => {
 // identity-service : /api/auth/register : 6001
 // localhost:6000/v1/auth/register -> localhost:6001/api/auth/register
 
+const requiredEnv = [
+  "IDENTITY_SERVICE_URL",
+  "POST_SERVICE_URL",
+  "MEDIA_SERVICE_URL",
+  "SEARCH_SERVICE_URL",
+];
+
+requiredEnv.forEach((key) => {
+  if (!process.env[key]) {
+    throw new Error(`❌ Missing environment variable: ${key}`);
+  }
+});
+
 const proxyOptions = {
   proxyReqPathResolver: (req) => {
     return req.originalUrl.replace(/^\/v1/, "/api");
@@ -63,7 +76,7 @@ const proxyOptions = {
 // setting up proxy
 app.use(
   "/v1/auth",
-  proxy(process.env.IDENTITY_SERVICE_URl, {
+  proxy(process.env.IDENTITY_SERVICE_URL, {
     ...proxyOptions,
     proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
       proxyReqOpts.headers["Content-Type"] = "application/json";
@@ -80,7 +93,7 @@ app.use(
 
 app.use(
   "/v1/post",
-  proxy(process.env.POST_SERVICE_URl, {
+  proxy(process.env.POST_SERVICE_URL, {
     ...proxyOptions,
     proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
       proxyReqOpts.headers["Content-Type"] = "application/json";
@@ -97,7 +110,7 @@ app.use(
 
 app.use(
   "/v1/media",
-  proxy(process.env.MEDIA_SERVICE_URl, {
+  proxy(process.env.MEDIA_SERVICE_URL, {
     ...proxyOptions,
     proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
       const contentType =
@@ -119,7 +132,7 @@ app.use(
 
 app.use(
   "/v1/search",
-  proxy(process.env.SEARCH_SERVICE_URl, {
+  proxy(process.env.SEARCH_SERVICE_URL, {
     ...proxyOptions,
     proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
       proxyReqOpts.headers["Content-Type"] = "application/json";
@@ -139,11 +152,11 @@ app.use(errorHandler);
 app.listen(PORT, () => {
   console.log(`Api-gateway is runnig on PORT: ${PORT}`);
   console.log(
-    `Identity service is running ${process.env.IDENTITY_SERVICE_URl}`
+    `Identity service is running ${process.env.IDENTITY_SERVICE_URL}`
   );
-  console.log(`Post service is running ${process.env.POST_SERVICE_URl}`);
-  console.log(`Media service is running ${process.env.MEDIA_SERVICE_URl}`);
-  console.log(`Search service is running ${process.env.SEARCH_SERVICE_URl}`);
+  console.log(`Post service is running ${process.env.POST_SERVICE_URL}`);
+  console.log(`Media service is running ${process.env.MEDIA_SERVICE_URL}`);
+  console.log(`Search service is running ${process.env.SEARCH_SERVICE_URL}`);
   console.log(`Redis is runnig on ${process.env.REDIS_URI}`);
 });
 

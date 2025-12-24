@@ -1,4 +1,5 @@
 version: "3.8"
+
 services:
   api-gateway:
     build: ./api-gateway
@@ -6,64 +7,80 @@ services:
       - "3000:3000"
     env_file: ./api-gateway/.env
     depends_on:
-      - redis
-      - rabbitmq
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mongo:
+        condition: service_started
     environment:
-      - REDIS_URL=redis://redis:6379
-      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - REDIS_URI=redis://redis:6379
 
   identity-service:
     build: ./identity-service
-    ports:
-      - "3001:3001"
     env_file: ./identity-service/.env
     depends_on:
-      - redis
-      - rabbitmq
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mongo:
+        condition: service_started
     environment:
-      - REDIS_URL=redis://redis:6379
-      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - REDIS_URI=redis://redis:6379
+      - RABBITMQ_URI=amqp://rabbitmq:5672
+      - MONGO_URI=mongodb://mongo:27017/social-media-microservices
 
   post-service:
     build: ./post-service
-    ports:
-      - "3002:3002"
     env_file: ./post-service/.env
     depends_on:
-      - redis
-      - rabbitmq
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mongo:
+        condition: service_started
     environment:
-      - REDIS_URL=redis://redis:6379
-      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - REDIS_URI=redis://redis:6379
+      - RABBITMQ_URI=amqp://rabbitmq:5672
+      - MONGO_URI=mongodb://mongo:27017/social-media-microservices
 
   media-service:
     build: ./media-service
-    ports:
-      - "3003:3003"
     env_file: ./media-service/.env
     depends_on:
-      - redis
-      - rabbitmq
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mongo:
+        condition: service_started
     environment:
-      - REDIS_URL=redis://redis:6379
-      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - REDIS_URI=redis://redis:6379
+      - RABBITMQ_URI=amqp://rabbitmq:5672
+      - MONGO_URI=mongodb://mongo:27017/social-media-microservices
 
   search-service:
     build: ./search-service
-    ports:
-      - "3004:3004"
     env_file: ./search-service/.env
     depends_on:
-      - redis
-      - rabbitmq
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mongo:
+        condition: service_started
     environment:
-      - REDIS_URL=redis://redis:6379
-      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - REDIS_URI=redis://redis:6379
+      - RABBITMQ_URI=amqp://rabbitmq:5672
+      - MONGO_URI=mongodb://mongo:27017/social-media-microservices
 
   redis:
-    image: redis:alpine
-    ports:
-      - "6379:6379"
+    image: redis:7-alpine
+
+  mongo:
+    image: mongo:7
 
   rabbitmq:
     image: rabbitmq:3-management
